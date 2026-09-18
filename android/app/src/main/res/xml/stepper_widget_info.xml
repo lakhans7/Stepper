@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:maxResizeWidth="250dp"
+    android:maxResizeHeight="180dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="1800000"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:initialLayout="@layout/widget_stepper_compact"
+    android:previewImage="@mipmap/ic_launcher"
+    android:description="@string/widget_description">
+    <!--
+      updatePeriodMillis=1800000 (30 min) is only a safety-net refresh: Android silently
+      clamps any requested value under 30 minutes up to 30 minutes anyway, and periodic
+      polling is NOT the real update mechanism for this widget. The actual update path is
+      WidgetDataBridgeModule.updateSnapshot() pushing a broadcast every time the app finishes
+      a health-data sync (see StepperWidgetProvider.kt). We deliberately avoid relying on
+      polling for freshness, per the product's "do not continuously poll" battery guidance.
+    -->
+</appwidget-provider>

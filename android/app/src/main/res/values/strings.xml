@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Stepper</string>
+
+    <!-- Home-screen widget strings -->
+    <string name="widget_description">Track today\'s steps, progress, and goal from your home screen.</string>
+    <string name="widget_placeholder_text">Open Stepper to connect your health data</string>
+    <string name="widget_steps_label">Steps</string>
+    <string name="widget_goal_label">Goal</string>
+    <string name="widget_goal_format">Goal: %1$s</string>
+    <string name="widget_calories_format">%1$d cal</string>
+    <string name="widget_value_placeholder">––</string>
+</resources>

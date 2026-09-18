@@ -1,0 +1,67 @@
+# Resolve react_native_pods.rb with node to allow for hoisting
+require Pod::Executable.execute_command('node', ['-p',
+  'require.resolve(
+    "react-native/scripts/react_native_pods.rb",
+    {paths: [process.argv[1]]},
+  )', __dir__]).strip
+
+platform :ios, min_ios_version_supported
+prepare_react_native_project!
+
+linkage = ENV['USE_FRAMEWORKS']
+if linkage != nil
+  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+  use_frameworks! :linkage => linkage.to_sym
+end
+
+target 'Stepper' do
+  config = use_native_modules!
+
+  use_react_native!(
+    :path => config[:reactNativePath],
+    # An absolute path to your application root.
+    :app_path => "#{Pod::Config.instance.installation_root}/.."
+  )
+
+  target 'StepperTests' do
+    inherit! :complete
+    # Pods for testing
+  end
+
+  post_install do |installer|
+    # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
+    react_native_post_install(
+      installer,
+      config[:reactNativePath],
+      :mac_catalyst_enabled => false,
+      # :ccache_enabled => true
+    )
+
+    # RN 0.76's pinned `fmt` (11.0.2) auto-detects consteval support in
+    # fmt/include/fmt/base.h and enables it for "Apple clang >= 14", which
+    # this (much newer) Xcode/Clang satisfies — but fmt 11.0.2's consteval
+    # FMT_STRING path has a genuine incompatibility with this toolchain
+    # ("call to consteval function ... is not a constant expression"),
+    # fixed upstream in later fmt releases that RN 0.76 doesn't pin. A
+    # compiler-flag override (-DFMT_CONSTEVAL=) doesn't survive because the
+    # header unconditionally re-#defines FMT_CONSTEVAL itself with no
+    # `#ifndef` guard. Instead, patch the version-threshold line so the
+    # existing "known broken, use plain constexpr" branch (which the header
+    # already has, for old Apple clang) is taken regardless of Clang
+    # version — same effect fmt's own maintainers intended for a broken
+    # toolchain, just widened to cover this one too. Re-applied on every
+    # `pod install` since Pods/ is regenerated from scratch.
+    fmt_header = File.join(installer.sandbox.pod_dir('fmt'), 'include', 'fmt', 'base.h')
+    if File.exist?(fmt_header)
+      contents = File.read(fmt_header)
+      patched = contents.sub(
+        '__apple_build_version__ < 14000029L',
+        '__apple_build_version__ < 99999999999L',
+      )
+      if patched != contents
+        File.chmod(0644, fmt_header) # CocoaPods installs pod sources read-only
+        File.write(fmt_header, patched)
+      end
+    end
+  end
+end

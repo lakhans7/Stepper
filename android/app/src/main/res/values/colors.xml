@@ -1,0 +1,8 @@
+<resources>
+    <!-- Light widget palette, mirrors src/theme/tokens.ts light values. -->
+    <color name="widget_background">#F5F6F8</color>
+    <color name="widget_accent">#2E7DFF</color>
+    <color name="widget_text_primary">#12141A</color>
+    <color name="widget_text_secondary">#5A5F6B</color>
+    <color name="widget_ring_track">#E7EAF0</color>
+</resources>
